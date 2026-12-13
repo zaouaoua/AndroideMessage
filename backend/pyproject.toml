@@ -1,0 +1,35 @@
+[project]
+name = "pigeon-backend"
+version = "1.0.0"
+description = "API de la messagerie Pigeon (FastAPI, SQLite, WebSocket)"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "aiosqlite>=0.20",
+    "fastapi>=0.115",
+    "pwdlib[argon2]>=0.2",
+    "pydantic-settings>=2.6",
+    "pyjwt>=2.10",
+    "python-multipart>=0.0.18",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "sqlmodel>=0.0.22",
+    "uvicorn[standard]>=0.32",
+]
+
+[dependency-groups]
+dev = [
+    "flake8>=7.1",
+    "httpx2>=2.18",
+    "pep8-naming>=0.14",
+    "pytest>=8.3",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    # La clé de test fait 26 octets ; en production, viser 32 ou plus.
+    "ignore::jwt.warnings.InsecureKeyLengthWarning",
+]

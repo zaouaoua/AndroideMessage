@@ -1,0 +1,6 @@
+[flake8]
+# Style maison : espaces autour de tous les « = », y compris les
+# arguments nommés (E251 désactivé). Ne pas utiliser black/ruff format.
+max-line-length = 79
+extend-ignore = E251
+exclude = .venv,__pycache__,data

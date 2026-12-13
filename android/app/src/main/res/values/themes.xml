@@ -1,0 +1,4 @@
+<resources>
+    <!-- Thème de la fenêtre ; l'interface est entièrement dessinée par Compose (Material 3). -->
+    <style name="Theme.Pigeon" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

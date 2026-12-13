@@ -1,0 +1,76 @@
+<resources>
+    <string name="app_name">Pigeon</string>
+
+    <!-- Commun -->
+    <string name="back">Retour</string>
+    <string name="close">Fermer</string>
+    <string name="menu">Menu</string>
+    <string name="logout">Se déconnecter</string>
+
+    <!-- Connexion / inscription -->
+    <string name="login_title_login">Connexion</string>
+    <string name="login_title_register">Créer un compte</string>
+    <string name="login_server_url">URL du serveur</string>
+    <string name="login_server_url_help">Émulateur : http://10.0.2.2:8000</string>
+    <string name="login_username">Pseudo</string>
+    <string name="login_password">Mot de passe</string>
+    <string name="login_show_password">Afficher le mot de passe</string>
+    <string name="login_hide_password">Masquer le mot de passe</string>
+    <string name="login_action_login">Se connecter</string>
+    <string name="login_action_register">Créer le compte</string>
+    <string name="login_switch_to_register">Pas encore de compte ? S\'inscrire</string>
+    <string name="login_switch_to_login">Déjà un compte ? Se connecter</string>
+
+    <!-- Erreurs -->
+    <string name="error_invalid_url">URL du serveur invalide.</string>
+    <string name="error_invalid_username">Le pseudo doit faire de 3 à 32 caractères (lettres, chiffres, « _ », « . » ou « - »).</string>
+    <string name="error_invalid_password">Le mot de passe doit faire de 6 à 128 caractères.</string>
+    <string name="error_invalid_credentials">Pseudo ou mot de passe incorrect.</string>
+    <string name="error_username_taken">Ce pseudo est déjà pris.</string>
+    <string name="error_invalid_input">Données refusées par le serveur.</string>
+    <string name="error_network">Serveur injoignable. Vérifiez l\'URL et votre connexion.</string>
+    <string name="error_server">Erreur du serveur. Réessayez plus tard.</string>
+    <string name="error_offline_history">Hors ligne : affichage de l\'historique en cache.</string>
+    <string name="error_text_too_long">Le message dépasse 4000 caractères.</string>
+    <string name="error_recording">Impossible de démarrer l\'enregistrement.</string>
+
+    <!-- Conversations -->
+    <string name="conversations_new">Nouvelle conversation</string>
+    <string name="conversations_empty">Aucune conversation pour l\'instant.\nTouchez le bouton crayon pour trouver quelqu\'un.</string>
+    <string name="conversations_no_message">Aucun message</string>
+    <string name="conversations_connected_as">Connecté en tant que %1$s</string>
+    <string name="conversations_connecting">Connexion au serveur…</string>
+    <string name="preview_photo">📷 Photo</string>
+    <string name="preview_audio">🎤 Message vocal</string>
+    <string name="preview_from_me">Vous : %1$s</string>
+
+    <!-- Recherche -->
+    <string name="search_title">Nouvelle conversation</string>
+    <string name="search_hint">Rechercher un pseudo</string>
+    <string name="search_no_result">Aucun utilisateur trouvé.</string>
+
+    <!-- Discussion -->
+    <string name="chat_hint">Message</string>
+    <string name="chat_send">Envoyer</string>
+    <string name="chat_take_photo">Prendre une photo</string>
+    <string name="chat_record_voice">Maintenir pour enregistrer un message vocal</string>
+    <string name="chat_slide_to_cancel">‹ Glisser pour annuler</string>
+    <string name="chat_release_to_cancel">Relâcher pour annuler</string>
+    <string name="chat_recording_too_short">Message vocal trop court : maintenez le bouton.</string>
+    <string name="chat_mic_permission_denied">Permission du micro refusée : impossible d\'enregistrer un message vocal.</string>
+    <string name="chat_mic_permission_granted">Micro autorisé : maintenez le bouton pour enregistrer.</string>
+    <string name="chat_status_pending">Envoi en cours</string>
+    <string name="chat_status_failed">Échec de l\'envoi</string>
+    <string name="chat_retry">Échec de l\'envoi. Toucher pour réessayer</string>
+    <string name="chat_play">Lire</string>
+    <string name="chat_pause">Pause</string>
+
+    <!-- Caméra -->
+    <string name="camera_switch">Changer de caméra</string>
+    <string name="camera_retake">Reprendre</string>
+    <string name="camera_send">Envoyer</string>
+    <string name="camera_error">La prise de vue a échoué.</string>
+    <string name="camera_permission_needed">Pigeon a besoin de la caméra pour prendre une photo.</string>
+    <string name="camera_permission_denied">Permission de la caméra refusée. Autorisez-la pour envoyer des photos (au besoin dans les paramètres de l\'application).</string>
+    <string name="camera_permission_request">Autoriser la caméra</string>
+</resources>

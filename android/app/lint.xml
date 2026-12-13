@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!--
+        Versions volontairement épinglées (voir README) : AGP 9.4.1 imposé ; Compose BOM 2026.09.00
+        et Coil 3.6.3 car les versions suivantes exigent compileSdk 37.1 (seul android-37.0 est
+        installé) ; Kotlin 2.4.21 car Hilt 2.61 ne lit pas encore les métadonnées Kotlin 2.5.
+    -->
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+</lint>

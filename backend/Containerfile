@@ -1,0 +1,48 @@
+# Image OCI du back-end Pigeon.
+# Construction : podman build -t pigeon-api:latest .
+
+# --- Étape 1 : dépendances installées avec uv ---
+FROM ghcr.io/astral-sh/uv:python3.14-trixie-slim AS build
+
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=0
+
+WORKDIR /app
+
+COPY pyproject.toml uv.lock ./
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-dev
+
+COPY app ./app
+
+# --- Étape 2 : exécution (même Python que l'étape de build) ---
+FROM docker.io/library/python:3.14-slim-trixie
+
+LABEL org.opencontainers.image.title="pigeon-api" \
+      org.opencontainers.image.description="API de la messagerie Pigeon (FastAPI, SQLite, WebSocket)" \
+      org.opencontainers.image.version="1.0.0"
+
+RUN groupadd --system --gid 10001 pigeon \
+    && useradd --system --uid 10001 --gid pigeon \
+       --home-dir /app --no-create-home --shell /usr/sbin/nologin pigeon \
+    && mkdir /data \
+    && chown pigeon:pigeon /data
+
+WORKDIR /app
+COPY --from=build /app /app
+
+ENV PATH=/app/.venv/bin:$PATH \
+    PIGEON_DATA_DIR=/data \
+    PYTHONUNBUFFERED=1
+
+USER pigeon
+VOLUME /data
+EXPOSE 8000
+
+# Sonde de santé pour l'infrastructure : GET /health (pas de HEALTHCHECK,
+# ignoré par le format OCI). Un seul worker : les WebSockets sont
+# suivis en mémoire.
+CMD ["uvicorn", "app.main:create_app", "--factory", \
+     "--host", "0.0.0.0", "--port", "8000", "--workers", "1", \
+     "--proxy-headers"]
