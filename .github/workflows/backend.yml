@@ -1,0 +1,159 @@
+# CI/CD du back-end Pigeon : tests, construction de l'image OCI et
+# publication sur GitHub Container Registry (ghcr.io).
+#
+# - pull request    : tests + construction + test de fumée, sans publication
+# - push sur main   : publication des tags `main` et `sha-<commit>`
+# - tag backend-vX.Y.Z : publication des tags `X.Y.Z`, `X.Y` et `latest`
+name: Back-end
+
+on:
+  push:
+    branches: [main]
+    # Les filtres de chemins ne s'appliquent pas aux tags.
+    tags: ['backend-v*.*.*']
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend.yml'
+  workflow_dispatch:
+
+# Une seule exécution par branche ou tag : la plus récente l'emporte, ce qui
+# évite qu'un build plus ancien écrase le tag `main` en finissant après.
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/pigeon-api
+
+jobs:
+  test:
+    name: Tests et lint
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          working-directory: backend
+          python-version: '3.14'
+          enable-cache: true
+
+      - name: Installer les dépendances
+        run: uv sync --frozen
+
+      - name: Tests
+        run: uv run pytest -q
+
+      - name: Lint
+        run: uv run flake8 app tests
+
+  image:
+    name: Image OCI
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Vérifier que le tag correspond à pyproject.toml
+        if: startsWith(github.ref, 'refs/tags/backend-v')
+        run: |
+          version="$(python3 -c 'import tomllib; print(tomllib.load(open("backend/pyproject.toml", "rb"))["project"]["version"])')"
+          if [ "backend-v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Le tag $GITHUB_REF_NAME ne correspond pas à la version $version de backend/pyproject.toml"
+            exit 1
+          fi
+
+      - uses: docker/setup-qemu-action@v4
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Connexion à ghcr.io
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tags et labels OCI
+        id: meta
+        uses: docker/metadata-action@v6
+        env:
+          # Annotations aussi sur l'index multi-architecture (lu par ghcr.io)
+          DOCKER_METADATA_ANNOTATIONS_LEVELS: manifest,index
+        with:
+          images: ${{ env.IMAGE }}
+          flavor: latest=false
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=sha,format=short
+            type=match,pattern=^backend-v(\d+\.\d+\.\d+)$,group=1
+            type=match,pattern=^backend-v(\d+\.\d+)\.\d+$,group=1
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/backend-v') }}
+          labels: |
+            org.opencontainers.image.title=pigeon-api
+            org.opencontainers.image.description=API de la messagerie Pigeon (FastAPI, SQLite, WebSocket)
+          annotations: |
+            org.opencontainers.image.title=pigeon-api
+            org.opencontainers.image.description=API de la messagerie Pigeon (FastAPI, SQLite, WebSocket)
+
+      # Construction amd64 chargée dans le démon local pour le test de fumée ;
+      # les couches mises en cache sont réutilisées à l'étape de publication.
+      - name: Construire (amd64, pour le test)
+        uses: docker/build-push-action@v7
+        with:
+          context: backend
+          file: backend/Containerfile
+          platforms: linux/amd64
+          load: true
+          tags: pigeon-api:ci
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Test de fumée (GET /health)
+        run: |
+          docker run -d --name pigeon-api -p 8000:8000 \
+            -e PIGEON_SECRET_KEY="$(openssl rand -hex 32)" \
+            pigeon-api:ci
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health; then
+              echo
+              docker rm -f pigeon-api > /dev/null
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::/health ne répond pas après 30 s"
+          docker logs pigeon-api
+          exit 1
+
+      - name: Construire et publier (amd64 + arm64)
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@v7
+        with:
+          context: backend
+          file: backend/Containerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: mode=max
+          sbom: true

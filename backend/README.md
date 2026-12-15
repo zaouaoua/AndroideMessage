@@ -106,6 +106,26 @@ une seule réplique du conteneur : avec plusieurs processus, un message
 ne serait diffusé qu'aux clients connectés au même processus. SQLite va
 dans le même sens.
 
+### Publication sur ghcr.io (CI/CD)
+
+Le workflow [`.github/workflows/backend.yml`](../.github/workflows/backend.yml)
+lance les tests et flake8, construit l'image, vérifie que `GET /health`
+répond, puis publie `ghcr.io/<propriétaire>/pigeon-api` (amd64 et arm64) :
+
+| Événement | Tags publiés |
+|---|---|
+| Pull request touchant `backend/` | aucun (construction et test seulement) |
+| Push sur `main` touchant `backend/` | `main`, `sha-<commit>` |
+| Tag `backend-vX.Y.Z` | `X.Y.Z`, `X.Y`, `latest`, `sha-<commit>` |
+
+Pour une release, mettre la version à jour dans `pyproject.toml` (le
+workflow refuse un tag qui ne correspond pas), puis :
+
+```sh
+git tag backend-v1.1.0 && git push origin backend-v1.1.0
+podman pull ghcr.io/<propriétaire>/pigeon-api:1.1.0
+```
+
 ## Variables d'environnement
 
 | Variable | Défaut | Rôle |
